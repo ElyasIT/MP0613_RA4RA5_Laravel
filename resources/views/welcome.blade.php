@@ -1,36 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('films.master')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movies List</title>
+@section('content')
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-dark text-white">
+                    <h2 class="h5 mb-0">Lista de películas</h2>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action" href="/filmout/oldFilms">Películas antiguas</a>
+                    <a class="list-group-item list-group-item-action" href="/filmout/newFilms">Películas nuevas</a>
+                    <a class="list-group-item list-group-item-action" href="/filmout/films">Todas las películas</a>
+                    <a class="list-group-item list-group-item-action" href="/filmout/filmsByYear">Películas por año</a>
+                    <a class="list-group-item list-group-item-action" href="/filmout/filmsByGenre">Películas por género</a>
+                    <a class="list-group-item list-group-item-action" href="/filmout/sortFilmsYear">Ordenadas por año</a>
+                    <a class="list-group-item list-group-item-action" href="/filmout/countFilms">Contador de películas</a>
+                </div>
+            </div>
+        </div>
 
-    <!-- Add Bootstrap CSS link -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h2 class="h5 mb-0">Añadir película</h2>
+                </div>
+                <div class="card-body">
+                    @if (!empty($error))
+                        <div class="alert alert-danger">{{ $error }}</div>
+                    @endif
 
-    <!-- Include any additional stylesheets or scripts here -->
-</head>
+                    <form method="POST" action="{{ route('film') }}">
+                        {{ csrf_field() }}
 
-<body class="container">
+                        <div class="form-group">
+                            <label for="name">Nombre</label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="Ice Age">
+                        </div>
 
-    <h1 class="mt-4">Lista de Peliculas</h1>
-    <ul>
-        <li><a href=/filmout/oldFilms>Pelis antiguas</a></li>
-        <li><a href=/filmout/newFilms>Pelis nuevas</a></li>
-        <li><a href=/filmout/films>Pelis</a></li>
-        <li><a href=/filmout/filmsByYear>Pelis por año</a></li>
-        <li><a href=/filmout/filmsByGenre>Pelis por genero</a></li>
-        <li><a href=/filmout/sortByYear>Pelis ordenadas de mayor a menor año</a></li>
-        <li><a href=/filmout/countFilms>Contador de pelis</a></li>
-    </ul>
-    <!-- Add Bootstrap JS and Popper.js (required for Bootstrap) -->
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="year">Año</label>
+                                <input type="number" class="form-control" id="year" name="year" placeholder="2014">
+                            </div>
 
-    <!-- Include any additional HTML or Blade directives here -->
+                            <div class="form-group col-md-6">
+                                <label for="genre">Género</label>
+                                <select class="form-control" id="genre" name="genre">
+                                    <option value="">Selecciona un género</option>
+                                    <option value="Accion">Acción</option>
+                                    <option value="Comedia">Comedia</option>
+                                    <option value="Drama">Drama</option>
+                                    <option value="Ciencia Ficcion">Ciencia Ficción</option>
+                                </select>
+                            </div>
+                        </div>
 
-</body>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="country">País</label>
+                                <input type="text" class="form-control" id="country" name="country" placeholder="España">
+                            </div>
 
-</html>
+                            <div class="form-group col-md-6">
+                                <label for="duration">Duración</label>
+                                <input type="number" class="form-control" id="duration" name="duration" placeholder="120">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="url">Imagen URL</label>
+                            <input type="text" class="form-control" id="url" name="url">
+                        </div>
+
+                        <button type="submit" class="btn btn-dark">Añadir película</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
