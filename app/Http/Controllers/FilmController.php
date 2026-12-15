@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class FilmController extends Controller
@@ -26,6 +27,7 @@ class FilmController extends Controller
             $year = 2000;
 
         $title = "Listado de Pelis Antiguas (Antes de $year)";
+        $title2 = "Películas antiguas";
         $films = FilmController::readFilms();
 
         foreach ($films as $film) {
@@ -33,7 +35,7 @@ class FilmController extends Controller
             if ($film['year'] < $year)
                 $old_films[] = $film;
         }
-        return view('films.list', ["films" => $old_films, "title" => $title]);
+        return view('films.list', ["films" => $old_films, "title" => $title, "title2" => $title2]);
     }
     /**
      * List films younger than input year
@@ -46,13 +48,14 @@ class FilmController extends Controller
             $year = 2000;
 
         $title = "Listado de Pelis Nuevas (Después de $year)";
+        $title2 = "Películas nuevas";
         $films = FilmController::readFilms();
 
         foreach ($films as $film) {
             if ($film['year'] >= $year)
                 $new_films[] = $film;
         }
-        return view('films.list', ["films" => $new_films, "title" => $title]);
+        return view('films.list', ["films" => $new_films, "title" => $title, "title2" => $title2]);
     }
     /**
      * Lista TODAS las películas o filtra x año o categoría.
@@ -62,11 +65,12 @@ class FilmController extends Controller
         $films_filtered = [];
 
         $title = "Listado de todas las pelis";
+        $title2 = "Todas las películas";
         $films = FilmController::readFilms();
 
         //if year and genre are null
         if (is_null($year) && is_null($genre))
-            return view('films.list', ["films" => $films, "title" => $title]);
+            return view('films.list', ["films" => $films, "title" => $title, "title2" => $title2]);
 
         //list based on year or genre informed
         foreach ($films as $film) {
@@ -81,18 +85,19 @@ class FilmController extends Controller
                 $films_filtered[] = $film;
             }
         }
-        return view("films.list", ["films" => $films_filtered, "title" => $title]);
+        return view("films.list", ["films" => $films_filtered, "title" => $title, "title2" => $title2]);
     }
     public function filmByYear($year = null)
     {
         $films_filtered = [];
 
         $title = "Listado de todas las pelis por año";
+        $title2 = "Películas por año";
         $films = FilmController::readFilms();
 
         //if year are null
         if (is_null($year))
-            return view('films.list', ["films" => $films, "title" => $title]);
+            return view('films.list', ["films" => $films, "title" => $title, "title2" => $title2]);
 
         foreach ($films as $film) {
             if ((!is_null($year)) && $film['year'] == $year) {
@@ -100,7 +105,7 @@ class FilmController extends Controller
                 $films_filtered[] = $film;
             }
         }
-        return view("films.list", ["films" => $films_filtered, "title" => $title]);
+        return view("films.list", ["films" => $films_filtered, "title" => $title, "title2" => $title2]);
     }
 
     public function filmByGenre($genre = null)
@@ -108,11 +113,12 @@ class FilmController extends Controller
         $films_filtered = [];
 
         $title = "Listado de todas las pelis por genero";
+        $title2 = "Películas por género";
         $films = FilmController::readFilms();
 
         //if genre are null
         if (is_null($genre))
-            return view('films.list', ["films" => $films, "title" => $title]);
+            return view('films.list', ["films" => $films, "title" => $title, "title2" => $title2]);
 
         foreach ($films as $film) {
 
@@ -121,13 +127,14 @@ class FilmController extends Controller
                 $films_filtered[] = $film;
             }
         }
-        return view("films.list", ["films" => $films_filtered, "title" => $title]);
+        return view("films.list", ["films" => $films_filtered, "title" => $title, "title2" => $title2]);
     }
     public function sortFilmsYear()
     {
 
 
         $title = "Ordenar las peliculas por orden descendiente";
+        $title2 = "Películas ordenadas por año";
         $films = FilmController::readFilms();
 
         // sort
@@ -137,15 +144,74 @@ class FilmController extends Controller
         });
 
 
-        return view("films.list", ["films" => $films, "title" => $title]);
+        return view("films.list", ["films" => $films, "title" => $title, "title2" => $title2]);
     }
     public function countFilms()
     {
 
         $title = "Contador de todas las pelis";
+        $title2 = "Películas";
         $films = FilmController::readFilms();
         $count = count($films);
 
-        return view("films.count", ["title" => $title, "count" => $count]);
+        return view("films.count", ["counter" => $count, "title" => $title, "title2" => $title2]);
+    }
+
+    public function createFilm(Request $request)
+    {
+        $validator = validator($request->all(), [
+            'name' => 'required|string',
+            'year' => 'required|integer',
+            'genre' => 'required|string',
+            'country' => 'required|string',
+            'duration' => 'required|integer|min:1',
+            'url' => 'required|url',
+        ]);
+
+        if ($validator->fails()) {
+            return view('welcome', ['error' => $validator->errors()->first()]);
+        }
+
+        $name = $request->input('name');
+        $year = $request->input('year');
+        $genre = $request->get('genre');
+        $country = $request->input('country');
+        $duration = $request->input('duration');
+        $url = $request->input('url');
+
+        if ($this->isFilm($name)) {
+            return view('welcome', ['error' => 'Ya existe una película con ese nombre.']);
+        }
+
+        $filmJson = [
+            'name' => $name,
+            'year' => $year,
+            'genre' => $genre,
+            'country' => $country,
+            'duration' => $duration,
+            'img_url' => $url,
+        ];
+
+        $films = FilmController::readFilms();
+
+        $films[] = $filmJson;
+
+        Storage::disk('public')->put('films.json', json_encode($films, JSON_PRETTY_PRINT));
+
+        return $this->listFilms();
+    }
+
+    public function isFilm(string $name): bool
+    {
+
+        $films = FilmController::readFilms();
+
+        foreach ($films as $film) {
+            if ((!is_null($name)) && strtolower($film['name']) == strtolower($name)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
